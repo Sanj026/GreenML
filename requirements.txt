@@ -1,0 +1,6 @@
+# GreenML dependencies — Python 3.12, Apple Silicon (MPS)
+torch>=2.2.0
+torchvision>=0.17.0
+codecarbon>=2.3.0
+pandas>=2.0.0
+matplotlib>=3.8.0

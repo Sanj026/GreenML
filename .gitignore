@@ -1,0 +1,12 @@
+# Local Python and editor artifacts
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+.mplconfig/
+.pytest_cache/
+
+# Downloaded datasets and generated measurement logs
+data/
+emissions/
+*.mov

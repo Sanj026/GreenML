@@ -1,0 +1,105 @@
+Device: mps
+
+########################################################################
+EXPERIMENT: batch_32
+  batch=32  optimizer=adam  lr=0.001  precision=fp32  arch=SimpleCNN
+########################################################################
+  Skipping batch_32 — 3 existing results found.
+
+########################################################################
+EXPERIMENT: batch_64
+  batch=64  optimizer=adam  lr=0.001  precision=fp32  arch=SimpleCNN
+########################################################################
+  Skipping baseline/batch_64 — 3 existing results found.
+
+########################################################################
+EXPERIMENT: batch_128
+  batch=128  optimizer=adam  lr=0.001  precision=fp32  arch=SimpleCNN
+########################################################################
+  Skipping batch_128 — 3 existing results found.
+
+########################################################################
+EXPERIMENT: batch_256
+  batch=256  optimizer=adam  lr=0.001  precision=fp32  arch=SimpleCNN
+########################################################################
+  Skipping batch_256 — 3 existing results found.
+
+########################################################################
+EXPERIMENT: optimiser_sgd
+  batch=64  optimizer=sgd  lr=0.01  precision=fp32  arch=SimpleCNN
+########################################################################
+  Skipping optimiser_sgd — 3 existing results found.
+
+########################################################################
+EXPERIMENT: optimiser_rmsprop
+  batch=64  optimizer=rmsprop  lr=0.001  precision=fp32  arch=SimpleCNN
+########################################################################
+  Skipping optimiser_rmsprop — 3 existing results found.
+
+########################################################################
+EXPERIMENT: precision_fp16
+  batch=64  optimizer=adam  lr=0.001  precision=fp16  arch=SimpleCNN
+########################################################################
+  Skipping precision_fp16 — 3 existing results found.
+
+########################################################################
+EXPERIMENT: architecture_resnet18
+  batch=64  optimizer=adam  lr=0.001  precision=fp32  arch=ResNet18
+########################################################################
+
+>>> architecture_resnet18 — run 2/3
+[codecarbon WARNING @ 10:30:49] Multiple instances of codecarbon are allowed to run at the same time.
+[codecarbon WARNING @ 10:30:49] Error while trying to count physical CPUs: [Errno 2] No such file or directory: 'lscpu'. Defaulting to 1.
+[codecarbon WARNING @ 10:30:50] We saw that you have a Apple M4 but we don't know it. Please contact us.
+[codecarbon WARNING @ 10:30:50] We will use the default power consumption of 4 W per thread for your 10 CPU, so 40W.
+[codecarbon WARNING @ 10:30:50] No CPU tracking mode found. Falling back on estimation based on TDP for CPU. 
+ Mac OS and ARM processor detected: Please enable PowerMetrics sudo to measure CPU
+
+[codecarbon WARNING @ 10:30:50] No CPU tracking mode found. Falling back on CPU load mode.
+  Epoch 1/10 - loss: 1.5502 - acc: 50.47%
+  Epoch 2/10 - loss: 1.1826 - acc: 61.95%
+  Epoch 3/10 - loss: 1.0273 - acc: 66.58%
+  Epoch 4/10 - loss: 0.9161 - acc: 71.15%
+  Epoch 5/10 - loss: 0.8407 - acc: 72.70%
+  Epoch 6/10 - loss: 0.7824 - acc: 74.85%
+  Epoch 7/10 - loss: 0.7355 - acc: 75.34%
+  Epoch 8/10 - loss: 0.6900 - acc: 76.80%
+  Epoch 9/10 - loss: 0.6618 - acc: 77.29%
+  Epoch 10/10 - loss: 0.6301 - acc: 76.90%
+  Results saved to /Users/sanjana/Desktop/Msc.Project/GreenML/results/architecture_resnet18_20260723_103654.json
+
+>>> architecture_resnet18 — run 3/3
+[codecarbon WARNING @ 10:36:55] Multiple instances of codecarbon are allowed to run at the same time.
+[codecarbon WARNING @ 10:36:55] Error while trying to count physical CPUs: [Errno 2] No such file or directory: 'lscpu'. Defaulting to 1.
+[codecarbon WARNING @ 10:36:55] We saw that you have a Apple M4 but we don't know it. Please contact us.
+[codecarbon WARNING @ 10:36:55] We will use the default power consumption of 4 W per thread for your 10 CPU, so 40W.
+[codecarbon WARNING @ 10:36:55] No CPU tracking mode found. Falling back on estimation based on TDP for CPU. 
+ Mac OS and ARM processor detected: Please enable PowerMetrics sudo to measure CPU
+
+[codecarbon WARNING @ 10:36:55] No CPU tracking mode found. Falling back on CPU load mode.
+  Epoch 1/10 - loss: 1.5502 - acc: 50.47%
+  Epoch 2/10 - loss: 1.1826 - acc: 61.95%
+  Epoch 3/10 - loss: 1.0273 - acc: 66.58%
+  Epoch 4/10 - loss: 0.9161 - acc: 71.15%
+  Epoch 5/10 - loss: 0.8407 - acc: 72.70%
+  Epoch 6/10 - loss: 0.7824 - acc: 74.85%
+  Epoch 7/10 - loss: 0.7355 - acc: 75.34%
+  Epoch 8/10 - loss: 0.6900 - acc: 76.80%
+  Epoch 9/10 - loss: 0.6618 - acc: 77.29%
+  Epoch 10/10 - loss: 0.6301 - acc: 76.90%
+  Results saved to /Users/sanjana/Desktop/Msc.Project/GreenML/results/architecture_resnet18_20260723_104311.json
+
+========================================================================
+EXPERIMENT SUMMARY (mean across runs)
+========================================================================
+Experiment                       Runs     Mean Acc % Mean Energy kWh Status
+------------------------------------------------------------------------
+batch_32                            3          76.89       0.000389     OK
+batch_64                            3          76.25       0.000227     OK
+batch_128                           3          76.57       0.000200     OK
+batch_256                           3          74.52       0.000164     OK
+optimiser_sgd                       3          75.54       0.000251     OK
+optimiser_rmsprop                   3          71.22       0.000252     OK
+precision_fp16                      3          75.99       0.000679     OK
+architecture_resnet18               3          76.90       0.000829     OK
+========================================================================
