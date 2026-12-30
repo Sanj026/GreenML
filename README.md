@@ -36,6 +36,23 @@ python greenml_lint.py experiments/smelly_training.py
 
 ## Comparison engine prototype
 
+See [the roadmap and contributor assignments](GreenML.md#roadmap-and-ownership).
+From the repository root in a fresh Python 3.12 virtual environment, run
+
+```bash
+python -m pip install ".[demo]"
+greenml doctor
+greenml compare --config examples/inference.toml
+python -m unittest discover -s tests -v
+```
+
+Use `greenml report <report_path>` with the path printed by compare.
+Each timed call runs in a fresh process after warm-up. The demo compares
+single and batched evaluation of a fixed 8-input, 3-output CPU linear
+classifier on 64 ordered synthetic inputs. Timing includes list conversion.
+Exit codes are 0 for success, 2 for output disagreement or invalid CLI
+syntax and 1 for configuration or execution errors. Each worker has 60 seconds.
+
 The new local comparison engine runs trusted baseline and candidate entry points in separate subprocesses, records repeated execution time, checks output agreement and saves the measurement coverage explicitly. It does not claim an energy result when no validated energy backend is configured.
 
 ```bash

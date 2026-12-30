@@ -8,6 +8,9 @@ version = "0.1.0"
 description = "Controlled comparison of machine learning workloads"
 requires-python = ">=3.11"
 
+[project.optional-dependencies]
+demo = ["torch>=2.2"]
+
 [project.scripts]
 greenml = "greenml.cli:main"
 

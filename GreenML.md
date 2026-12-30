@@ -22,24 +22,29 @@ The broad workflow of detecting an energy smell, editing code, measuring savings
 
 The evidence we intend to contribute is a versioned dataset of beneficial, neutral and harmful changes, with raw measurements, quality results, hardware metadata and unsuccessful cases. Recommendations will be based on measured conditions and will expose uncertainty. A recommendation can be supported only for the tested workload and environment.
 
-The product sequence is therefore:
+## Roadmap and ownership
 
-1. Build a deterministic local comparison engine with explicit measurement coverage.
-2. Add validated energy and memory adapters and task-quality evaluation.
-3. Add three bounded static checks for repeated model loading, unnecessary inference gradients and unbatched independent inputs.
-4. Collect controlled outcomes for beneficial, neutral and harmful changes.
-5. Add constrained search and hardware-aware recommendations only after the evidence supports them.
+Phase 1 is active. Finish the Phase 0 review alongside it. The person in each column owns that deliverable and reviews the other person's changes. These are proposed assignments, subject to both contributors' availability. Record completion with a test result or linked artefact. Estimates are approximate and phases can overlap.
 
-This plan supports an open-source tool, a defensible research study and a possible commercial product without treating any of those outcomes as already established.
+| Phase | Sanjana | Krish | Exit criterion |
+| --- | --- | --- | --- |
+| 0 · Prior work (1 week, ongoing) | Compare [GREENS](https://arxiv.org/abs/2611.23203) and [MLScent](https://github.com/KarthikShivasankar/ml_smells_detector) against the research question | Try [CodeGreen](https://github.com/SMART-Dal/codegreen) and [Zeus](https://pytorch.org/blog/zeus/) where supported | Document overlap, unsupported cases, baselines and a falsifiable hypothesis |
+| 1 · Comparison (1–2 weeks) | Own PyTorch fixtures, numerical checks and Mac verification | Own runner, CLI, packaging and Windows verification | Reproduce the same workload on both systems with raw timings and explicit measurement coverage |
+| 2 · Profiling (2–3 weeks) | Test M4 collectors and overhead | Test Intel Windows collectors and implement shared measurement interface | Record scope, uncertainty and missing data per machine. Require a validated backend for energy claims |
+| 3 · Quality (1–2 weeks) | Choose labelled data, metrics and acceptance thresholds | Enforce constraints and retain per-example results | Reject a deliberately degraded classifier on held-out data |
+| 4 · Scanner (2–3 weeks) | Implement rules for repeated loading, gradient tracking and unbatched inference | Integrate scan CLI and negative fixtures | Report precision and recall on independently labelled cases |
+| 5 · MVP (2–3 weeks) | Define safe transformations and exclusions | Generate isolated patches and connect comparisons | Demonstrate three scan-to-verification examples without overwriting source. Interview developers together |
+| 6 · Benchmark (3–5 weeks) | Design experiment matrix and analysis | Automate runs and version data | Reproduce beneficial, neutral, harmful or inconclusive observations as found, including failed runs |
+| 7 · Recommendations (3–4 weeks) | Rank candidates using hardware and workload features | Implement bounded search and account for search energy | Compare against simple rules on unseen workloads. Publish limitations if ranking fails to improve |
+| 8 · Release (2–3 weeks) | Write examples and run independent user trials | Build CI, wheel, reports and release checks | External developer completes a supported comparison unaided |
+| 9 · LLMs and agents (4–6 weeks) | Define retrieval and task success evaluations | Implement inference and trace adapters | Demonstrate representative workloads with cost, latency and energy coverage separated |
+| 10 · Publication and pilots (ongoing) | Lead paper and related work | Lead replication package and pilot instrumentation | Jointly review reproducibility, submission readiness and evidence of customer demand |
 
 ## Current state
 
 - GreenML's existing repository contains CIFAR-10 training experiments, CodeCarbon integration, analysis scripts and an AST-based linter.
 - The original dissertation training experiments and historical energy readings have not been independently reproduced or validated in this session.
 - The repository now contains the first comparison-engine implementation under `src/greenml/`. It is an engineering smoke milestone, not a validated energy result.
-- Python was not found under the `python` command in the current shell. This does not establish whether another Python installation exists.
-- Hardware discovery through Windows CIM was denied. The user supplied the hardware information recorded below.
-
 ### Confirmed project resources
 
 Two people are contributing. One has an Apple M4 MacBook Air; its RAM and macOS version remain unspecified. The other has Windows 11, an Intel Core i5-9300H and 16 GB RAM. GPU availability on the Windows laptop is unspecified and is not a dependency.
@@ -176,38 +181,38 @@ Use a conventional Python package layout with `pyproject.toml`, a `src/greenml/`
 
 The initial installable deliverable is a wheel plus installation instructions. Provide a base installation for the engine and optional dependencies for PyTorch examples and energy collection where practical. Use pinned development dependencies for reproducible implementation work and documented compatible runtime ranges.
 
-Proposed commands, not implemented yet, are shown below.
+Example commands for the prototype follow.
 
 ```bash
 python -m pip install ./greenml-<version>-py3-none-any.whl
 greenml doctor
 greenml compare --config examples/comparison.toml
-greenml report results/<run-id>/result.json
+greenml report comparison-results/<run-id>/result.json
 ```
 
 The exact wheel tag depends on the final package build. `doctor` should explain environment support, measurement coverage and missing optional dependencies. The CLI must expose actionable failures and meaningful exit codes.
 
 Energy-specific CI gates require an appropriately controlled runner. Standard hosted CI should initially check functionality, package installation and report/schema correctness.
 
-## One-week plan with LLM-assisted development
+## Phase 1 working agreement
 
-These estimates include code generation assistance, human review, local execution and integration. Assistance reduces drafting time but cannot replace hardware validation, scientific judgement or debugging. The reduced week-one plan fits a provisional 7–14 hour shared-session budget. It is a target rather than a guarantee; setup failures can move completion into the following week.
+**Mac progress** — Five [tests](tests/test_compare.py) passed against a clean base wheel on Python 3.12.12. The [CPU example](examples/inference.toml) passed all four pairs twice in a separate environment with PyTorch 2.12.1. Energy remains unavailable.
 
-| Day | Primary outcome | Focused joint development effort |
+**Next handoff** — Sanjana should add shape and tolerance boundary cases and record Mac collector coverage. Krish should follow the [installation instructions](README.md#comparison-engine-prototype) on Windows, replay the saved report and check timeout handling. Together review missing run metadata (source revision, input and weight identity, effective precision and measurement boundary) before using reports for research.
+
+Work from the repository root. Use the arithmetic example for fast tests and the CPU classifier for integration. The adapter accepts a sample count and returns ordered, finite JSON numbers or nested lists. Keep setup outside timed calls. Compare all measured outputs using the configured absolute tolerance.
+
+| Day | Sanjana | Krish |
 | --- | --- | --- |
-| 1 | Check Python/dependencies; define adapter contract and package skeleton | 1–2 hours |
-| 2 | Run baseline and candidate in separate subprocesses; save timing | 1–2 hours |
-| 3 | Add output-agreement checks and known failure examples | 1–2 hours |
-| 4 | Repeat comparisons with balanced order; preserve raw observations | 1–2 hours |
-| 5 | Add terminal/JSON reports and energy-unavailable diagnostics | 1–2 hours |
-| 6 | Build wheel, document installation and perform a clean-install check | 1–2 hours |
-| 7 | Rerun the example, fix issues and attempt Mac CPU smoke validation | 1–2 hours |
+| 1 | Review fixture contract and Mac setup | Confirm Windows Python and virtual environment |
+| 2 | Review invalid inputs and edge cases | Review configuration checks and worker failure handling |
+| 3 | Verify fixed weights, inputs and batching | Check imports from installed wheel |
+| 4 | Test shape, tolerance and transient mismatches | Alternate execution order and record variability |
+| 5 | Probe Mac energy coverage | Probe Windows energy coverage and run diagnostics |
+| 6 | Independently check saved evidence | Exercise JSON persistence and clean installation |
+| 7 | Repeat Mac comparison | Repeat Windows comparison |
 
-Total planned focused effort for the reduced milestone is 7–14 shared-session hours, with a further 3–5 hours of contingency potentially moving completion beyond seven days. Benchmark wall time can overlap with review but should be counted separately. These hours represent interactive build/review sessions with assistance, not a promise of unattended agent availability.
-
-The fuller comparison prototype originally estimated at 24–33 hours plus 4–7 hours contingency remains a later milestone. At 1–2 shared hours per day, allow approximately 2–4 calendar weeks for that scope. Two independent contributors may shorten elapsed time, but environment debugging and integration remain dependencies. Suggested ownership is implementation/integration on Windows and independent review, examples and Mac smoke validation on the M4 Air; both review shared interfaces before diverging.
-
-If time is tight, preserve correctness, saved results, diagnostics and installation. Keep HTML reports, detailed memory profiling, formal statistical decisions and real energy collection outside the minimum completion gate. Energy-backend unavailability must remain visible and prevents an energy-verification claim. A reliable week-one engine is the foundation for the energy tool, not completion of all its scientific validation.
+At handoff, save the commit, command, Python and PyTorch versions, and result from each machine. Compare fixture agreement and report fields across machines. Interpret timings only within each machine. Budget 7–14 shared hours for the initial prototype. Allow extra time for portability.
 
 ## Definition of reliable week-one completion
 
@@ -223,17 +228,6 @@ If time is tight, preserve correctness, saved results, diagnostics and installat
 - No broad reliability percentage or energy-saving claim is published without evaluation evidence.
 
 This milestone establishes an engineering prototype with bounded validation. It does not establish support for arbitrary user projects or publication-grade research findings.
-
-## Development after week one
-
-1. Complete a checked energy adapter, detailed memory measurement, labelled task-quality evaluation and HTML reports. Define and test evidence thresholds before enabling supported-energy-improvement conclusions. Confirm Mac CPU portability if still pending.
-2. Add three bounded static checks for repeated model loading, unnecessary inference gradient tracking and individual processing of independent examples. Test false positives and supply worked candidate changes.
-3. Collect a versioned empirical dataset of beneficial, neutral and harmful changes. Use held-out examples for detection and recommendation evaluation.
-4. Add a bounded batch-size and precision search with quality, latency and memory constraints. Confirm the selected candidate independently.
-5. Validate energy measurement separately on both computers before introducing cross-hardware recommendations. Passing a CPU smoke test does not validate energy coverage.
-6. Add energy regression comparisons on a controlled machine.
-7. Add small LLM inference and embedding workloads through adapters.
-8. Consider automatic refactoring, agent traces and model redundancy only as separately scoped extensions.
 
 ## Optional LLM report interface
 
@@ -283,5 +277,6 @@ Update this file whenever scope, supported hardware, evidence criteria or releas
 | 30 December 2026 | Do not claim novelty for generic energy smell detection or detect-repair-measure workflows | Research finding |
 | 30 December 2026 | Focus research on when ML inference optimisations help or hurt across hardware and workloads | Research direction |
 | 26 December 2026 | Reduce week-one scope for 1–2 daily shared hours; defer full energy validation and HTML | Revised delivery baseline |
+| 30 December 2026 | Assign phase deliverables and pair Mac and Windows reviews | Proposed contributor split |
 
 

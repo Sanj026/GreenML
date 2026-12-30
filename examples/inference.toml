@@ -1,0 +1,6 @@
+baseline = "greenml.demo:single"
+candidate = "greenml.demo:batched"
+workload_size = 64
+warmups = 2
+repetitions = 4
+output_tolerance = 0.00001

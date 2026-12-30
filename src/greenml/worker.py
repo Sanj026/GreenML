@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib
+from contextlib import redirect_stdout
 import json
 import sys
 import time
@@ -25,22 +26,19 @@ def run(spec: str, warmups: int, repetitions: int, workload_size: int) -> dict[s
     for _ in range(warmups):
         function(workload_size)
     observations: list[float] = []
-    output: Any = None
+    outputs = []
     for _ in range(repetitions):
         started = time.perf_counter()
         output = function(workload_size)
         observations.append(time.perf_counter() - started)
-    return {"output": output, "durations_seconds": observations}
+        outputs.append(json.loads(json.dumps(output, allow_nan=False)))
+    return {"outputs": outputs, "durations_seconds": observations}
 
 
 def main() -> int:
     request = json.loads(sys.stdin.read())
-    response = run(
-        request["entrypoint"],
-        int(request.get("warmups", 1)),
-        int(request.get("repetitions", 5)),
-        int(request.get("workload_size", 16)),
-    )
+    with redirect_stdout(sys.stderr):
+        response = run(**request)
     json.dump(response, sys.stdout)
     return 0
 

@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import json
-import os
+import math
+import statistics
+import uuid
 import platform
 import subprocess
 import sys
 import time
 from dataclasses import asdict, dataclass
-from pathlib import Path
 from typing import Any
 
 
@@ -22,25 +23,33 @@ class ComparisonConfig:
     repetitions: int = 5
     output_tolerance: float = 0.0
 
+    def __post_init__(self):
+        for spec in (self.baseline, self.candidate):
+            if (not isinstance(spec, str) or spec.count(":") != 1
+                    or not all(p.isidentifier() for p in spec.replace(":", ".").split("."))):
+                raise ValueError("Expected module:function entry points")
+        for key in ("workload_size", "warmups", "repetitions"):
+            value = getattr(self, key)
+            if type(value) is not int or value < (0 if key == "warmups" else 1):
+                raise ValueError(f"Invalid {key}")
+        t = self.output_tolerance
+        if type(t) not in (int, float) or not math.isfinite(t) or t < 0:
+            raise ValueError("Expected a finite nonnegative output_tolerance")
+
 
 def _run_subprocess(entrypoint: str, config: ComparisonConfig) -> dict[str, Any]:
     request = json.dumps({
-        "entrypoint": entrypoint,
+        "spec": entrypoint,
         "workload_size": config.workload_size,
         "warmups": config.warmups,
-        "repetitions": config.repetitions,
+        "repetitions": 1,
     })
-    environment = dict(os.environ)
-    source_root = str(Path(__file__).resolve().parents[2])
-    environment["PYTHONPATH"] = os.pathsep.join(
-        [source_root, environment.get("PYTHONPATH", "")]
-    ).rstrip(os.pathsep)
     completed = subprocess.run(
         [sys.executable, "-m", "greenml.worker"],
         input=request,
         text=True,
         capture_output=True,
-        env=environment,
+        timeout=60,
         check=False,
     )
     if completed.returncode:
@@ -50,27 +59,41 @@ def _run_subprocess(entrypoint: str, config: ComparisonConfig) -> dict[str, Any]
 
 
 def _outputs_agree(left: Any, right: Any, tolerance: float) -> bool:
-    if isinstance(left, (int, float)) and isinstance(right, (int, float)):
-        return abs(left - right) <= tolerance
+    if type(left) in (int, float) and type(right) in (int, float):
+        return math.isfinite(left) and math.isfinite(right) and abs(left - right) <= tolerance
     if isinstance(left, list) and isinstance(right, list) and len(left) == len(right):
         return all(_outputs_agree(a, b, tolerance) for a, b in zip(left, right))
     if isinstance(left, dict) and isinstance(right, dict) and left.keys() == right.keys():
         return all(_outputs_agree(left[key], right[key], tolerance) for key in left)
-    return left == right
+    return False
 
 
 def compare(config: ComparisonConfig) -> dict[str, Any]:
     started = time.perf_counter()
-    baseline = _run_subprocess(config.baseline, config)
-    candidate = _run_subprocess(config.candidate, config)
-    baseline_durations = baseline["durations_seconds"]
-    candidate_durations = candidate["durations_seconds"]
-    baseline_mean = sum(baseline_durations) / len(baseline_durations)
-    candidate_mean = sum(candidate_durations) / len(candidate_durations)
-    output_agrees = _outputs_agree(
-        baseline["output"], candidate["output"], config.output_tolerance
-    )
+    durations = {"baseline": [], "candidate": []}
+    order = []
+    agreements = []
+    for i in range(config.repetitions):
+        pair = {}
+        for role in (reversed(durations) if i % 2 else durations):
+            order.append(role)
+            result = _run_subprocess(getattr(config, role), config)
+            durations[role].append(result["durations_seconds"][0])
+            pair[role] = result["outputs"][0]
+        agreements.append(_outputs_agree(pair["baseline"], pair["candidate"], config.output_tolerance))
+    output_agrees = all(agreements)
+    measurements = {"execution_order": order}
+    for role, times in durations.items():
+        mean = statistics.mean(times)
+        measurements[f"{role}_durations_seconds"] = times
+        measurements[f"{role}_mean_seconds"] = mean
+        measurements[f"{role}_stdev_seconds"] = statistics.stdev(times) if len(times) > 1 else None
+        measurements[f"{role}_samples_per_second"] = config.workload_size / mean if mean else None
+    base = measurements["baseline_mean_seconds"]
+    candidate = measurements["candidate_mean_seconds"]
+    measurements["candidate_speedup_percent"] = (1 - candidate / base) * 100 if base else None
     return {
+        "run_id": uuid.uuid4().hex,
         "schema_version": 1,
         "status": "output_agreement_passed" if output_agrees else "quality_requirement_failed",
         "config": asdict(config),
@@ -79,14 +102,8 @@ def compare(config: ComparisonConfig) -> dict[str, Any]:
             "platform": platform.platform(),
             "executable": sys.executable,
         },
-        "measurements": {
-            "baseline_durations_seconds": baseline_durations,
-            "candidate_durations_seconds": candidate_durations,
-            "baseline_mean_seconds": baseline_mean,
-            "candidate_mean_seconds": candidate_mean,
-            "candidate_speedup_percent": (1 - candidate_mean / baseline_mean) * 100,
-        },
-        "quality": {"output_agreement": output_agrees},
+        "measurements": measurements,
+        "quality": {"output_agreement": output_agrees, "pairs": agreements},
         "energy": {"status": "unavailable", "reason": "No validated backend configured"},
         "wall_time_seconds": time.perf_counter() - started,
     }

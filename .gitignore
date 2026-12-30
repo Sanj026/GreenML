@@ -10,3 +10,7 @@ __pycache__/
 data/
 emissions/
 *.mov
+build/
+*.egg-info/
+comparison-results/
+.venv-wheels/
