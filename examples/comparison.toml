@@ -1,0 +1,6 @@
+baseline = "examples.workloads:baseline"
+candidate = "examples.workloads:candidate"
+workload_size = 128
+warmups = 1
+repetitions = 5
+output_tolerance = 0.0000001

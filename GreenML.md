@@ -1,6 +1,6 @@
 # GreenML project source of truth
 
-Status — Active source of truth for planning; implementation has not started
+Status — Active source of truth for the comparison engine and research direction
 
 Created — 26 December 2026
 
@@ -14,12 +14,29 @@ Its central question is whether a particular change reduces energy consumption w
 
 The recommendation applies to the tested inputs, hardware, software and execution conditions. GreenML does not guarantee improvements for every model or future input and does not claim to find the global optimum.
 
+## Combined direction and research findings
+
+The project combines two layers. The comparison engine is the first implementation milestone. It answers whether a developer-supplied change improved a fixed workload under controlled conditions. A later analysis layer will detect likely inefficiencies and propose candidates for that engine to test.
+
+The broad workflow of detecting an energy smell, editing code, measuring savings and checking behaviour already exists in related research and tools, including GREENS, GreenCode, CodeGreen, Zeus, MLScent and TorchFix. GreenML must not claim that workflow as novel by itself. Our research direction is narrower and testable: determine when ML inference optimisations help or hurt across hardware and workloads, while enforcing application-specific quality, latency and memory constraints.
+
+The evidence we intend to contribute is a versioned dataset of beneficial, neutral and harmful changes, with raw measurements, quality results, hardware metadata and unsuccessful cases. Recommendations will be based on measured conditions and will expose uncertainty. A recommendation can be supported only for the tested workload and environment.
+
+The product sequence is therefore:
+
+1. Build a deterministic local comparison engine with explicit measurement coverage.
+2. Add validated energy and memory adapters and task-quality evaluation.
+3. Add three bounded static checks for repeated model loading, unnecessary inference gradients and unbatched independent inputs.
+4. Collect controlled outcomes for beneficial, neutral and harmful changes.
+5. Add constrained search and hardware-aware recommendations only after the evidence supports them.
+
+This plan supports an open-source tool, a defensible research study and a possible commercial product without treating any of those outcomes as already established.
+
 ## Current state
 
 - GreenML's existing repository contains CIFAR-10 training experiments, CodeCarbon integration, analysis scripts and an AST-based linter.
-- The existing code was reviewed remotely. Its training experiments and historical energy readings have not been independently reproduced or validated in this session.
-- No GreenLLM repository or new implementation has been created during this planning work.
-- This workspace currently contains planning outputs rather than a checked-out implementation.
+- The original dissertation training experiments and historical energy readings have not been independently reproduced or validated in this session.
+- The repository now contains the first comparison-engine implementation under `src/greenml/`. It is an engineering smoke milestone, not a validated energy result.
 - Python was not found under the `python` command in the current shell. This does not establish whether another Python installation exists.
 - Hardware discovery through Windows CIM was denied. The user supplied the hardware information recorded below.
 
@@ -29,7 +46,7 @@ Two people are contributing. One has an Apple M4 MacBook Air; its RAM and macOS 
 
 The user selected 1–2 focused hours per day and a Python CLI installed into a virtual environment. The schedule conservatively assumes 1–2 hours of shared project progress per day, or 7–14 hours during week one. If both contributors can each supply that time independently, the combined budget is 14–28 person-hours, with coordination and review overhead. This larger budget is optional capacity rather than an assumed commitment.
 
-Use macOS CPU execution as the primary implementation target and Windows CPU execution as a portability check. This is a planning choice based on the current Windows workspace and the available computers. MPS optimisation is a later extension. Measure baseline and candidate on the same computer; do not combine Windows and Mac observations into a single paired energy comparison.
+Use CPU execution as the first implementation path. Validate the same comparison on macOS and Windows before making portability claims. MPS optimisation is a later extension. Measure baseline and candidate on the same computer; do not combine Windows and Mac observations into a single paired energy comparison.
 
 Preserve the original dissertation results and their original interpretation. New experiments need separate versioned results and methodology. Correct unsupported linter impact claims before carrying them into the new tool.
 
@@ -48,7 +65,7 @@ The tool executes developer-supplied Python code locally. A subprocess provides 
 
 ## Week-one scope
 
-The week-one target is a minimal comparison engine and installable CLI, validated on the macos CPU with one bundled inference workload. A windows installation and smoke check is the next portability gate, ideally performed during week one if time allows. Broader platform support is not established until those checks pass.
+The first target is a minimal comparison engine and installable CLI, validated with one bundled CPU inference workload. macOS and Windows smoke checks are portability gates. Broader platform support is not established until those checks pass.
 
 ### Included
 
@@ -261,7 +278,10 @@ Update this file whenever scope, supported hardware, evidence criteria or releas
 | 26 December 2026 | Use a CLI, one hardware platform, optional energy adapter and three later static rules | Proposed implementation scope |
 | 26 December 2026 | Keep LLM explanations optional and downstream of measured evidence | Proposed future extension |
 | 26 December 2026 | Two contributors with M4 Air and Windows 11 i5-9300H/16 GB; CLI accepted | User confirmed |
-| 26 December 2026 | Use CPU execution first, Windows primary and Mac portability check | Planning choice |
+| 26 December 2026 | Use CPU execution first and validate the comparison on both macOS and Windows | Planning choice |
+| 30 December 2026 | Treat controlled comparison as the first milestone and detection as a later layer | Combined direction |
+| 30 December 2026 | Do not claim novelty for generic energy smell detection or detect-repair-measure workflows | Research finding |
+| 30 December 2026 | Focus research on when ML inference optimisations help or hurt across hardware and workloads | Research direction |
 | 26 December 2026 | Reduce week-one scope for 1–2 daily shared hours; defer full energy validation and HTML | Revised delivery baseline |
 
 

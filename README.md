@@ -34,6 +34,17 @@ python greenml_lint.py scripts/train_baseline.py
 python greenml_lint.py experiments/smelly_training.py
 ```
 
+## Comparison engine prototype
+
+The new local comparison engine runs trusted baseline and candidate entry points in separate subprocesses, records repeated execution time, checks output agreement and saves the measurement coverage explicitly. It does not claim an energy result when no validated energy backend is configured.
+
+```bash
+PYTHONPATH=src python3 -m greenml.cli doctor
+PYTHONPATH=src python3 -m greenml.cli compare --config examples/comparison.toml
+```
+
+The example is a deterministic engine smoke workload. It does not represent real-world model accuracy or establish energy savings.
+
 ## Layout
 
 | Path | What it is |
